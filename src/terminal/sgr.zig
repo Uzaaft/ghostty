@@ -192,9 +192,6 @@ pub const Parser = struct {
     /// Next returns the next attribute or null if there are no more attributes.
     pub fn next(self: *Parser) ?Attribute {
         if (self.idx >= self.params.len) {
-            // We're more likely to not be done than to be done.
-            @branchHint(.unlikely);
-
             // Add one to ensure we don't loop on unset
             defer self.idx += 1;
 

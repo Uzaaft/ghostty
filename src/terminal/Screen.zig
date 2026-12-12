@@ -2482,7 +2482,11 @@ pub fn setAttributes(
 ) PageList.IncreaseCapacityError!void {
     const old_style = self.cursor.style;
     var p = parser;
-    while (p.next()) |attr| self.cursor.style = self.cursor.style.withAttribute(attr);
+    // Inline here so the optimizer can elide the large Attribute return
+    // value between parsing an SGR parameter and applying it.
+    while (@call(.always_inline, sgr.Parser.next, .{&p})) |attr| {
+        self.cursor.style = self.cursor.style.withAttribute(attr);
+    }
     try self.commitStyle(old_style);
 }
 
